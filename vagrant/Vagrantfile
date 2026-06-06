@@ -1,0 +1,43 @@
+﻿Vagrant.configure("2") do |config|
+
+  config.vm.define "db" do |db|
+    db.vm.box = "ubuntu/focal64"
+    db.vm.hostname = "vm-database"
+    db.vm.network "private_network", ip: "192.168.56.10"
+    db.vm.provider "virtualbox" do |vb|
+      vb.name = "ElMaknyuso-DB"
+      vb.memory = "1024"
+      vb.cpus = 1
+    end
+    db.vm.provision "shell", path: "../database/setup_db.sh"
+  end
+
+  config.vm.define "backend" do |be|
+    be.vm.box = "ubuntu/focal64"
+    be.vm.hostname = "vm-backend"
+    be.vm.network "private_network", ip: "192.168.56.20"
+    be.vm.network "forwarded_port", guest: 3000, host: 3000
+    be.vm.provider "virtualbox" do |vb|
+      vb.name = "ElMaknyuso-Backend"
+      vb.memory = "1024"
+      vb.cpus = 1
+    end
+    be.vm.synced_folder "../backend", "/var/app/backend"
+    be.vm.provision "shell", path: "../backend/setup_backend.sh"
+  end
+
+  config.vm.define "frontend" do |fe|
+    fe.vm.box = "ubuntu/focal64"
+    fe.vm.hostname = "vm-frontend"
+    fe.vm.network "private_network", ip: "192.168.56.30"
+    fe.vm.network "forwarded_port", guest: 80, host: 8080
+    fe.vm.provider "virtualbox" do |vb|
+      vb.name = "ElMaknyuso-Frontend"
+      vb.memory = "512"
+      vb.cpus = 1
+    end
+    fe.vm.synced_folder "../frontend", "/var/www/html"
+    fe.vm.provision "shell", path: "../frontend/setup_frontend.sh"
+  end
+
+end

@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Maknyuso 🌮</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--red:#C0392B;--orange:#E67E22;--yellow:#F1C40F;--cream:#FFF8F0;--dark:#1A0A00;--brown:#3D1C02;--gray:#6C6C6C;--green:#27AE60}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Nunito',sans-serif;background:var(--cream);color:var(--dark);overflow-x:hidden}
+
+/* ROLE PAGE */
+#rolePage{min-height:100vh;background:linear-gradient(135deg,var(--brown) 0%,#5D2508 60%,#8B3A0F 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;}
+.role-logo{font-family:'Bebas Neue',sans-serif;font-size:52px;color:var(--yellow);letter-spacing:4px;margin-bottom:6px;text-align:center}
+.role-logo span{color:#fff}
+.role-tagline{color:#F5DEB3;font-size:14px;margin-bottom:50px;text-align:center;opacity:.8}
+.role-cards{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;max-width:720px}
+.role-card{background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.15);border-radius:22px;padding:34px 28px;text-align:center;cursor:pointer;transition:all .25s;width:185px;backdrop-filter:blur(10px);}
+.role-card:hover{background:rgba(255,255,255,.2);border-color:var(--yellow);transform:translateY(-8px);box-shadow:0 16px 40px rgba(0,0,0,.3)}
+.role-card-icon{font-size:48px;margin-bottom:12px}
+.role-card-title{font-family:'Bebas Neue',sans-serif;font-size:20px;color:#fff;letter-spacing:2px;margin-bottom:5px}
+.role-card-desc{font-size:11px;color:rgba(255,255,255,.65);line-height:1.5}
+
+/* MODALS */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9000;display:none;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.box{background:#fff;border-radius:22px;padding:32px;width:400px;max-width:95vw;max-height:90vh;overflow-y:auto}
+.box h2{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--brown);letter-spacing:2px;margin-bottom:6px}
+.box-sub{color:var(--gray);font-size:13px;margin-bottom:20px}
+.fg{margin-bottom:14px}
+.fg label{display:block;font-weight:800;font-size:11px;color:var(--brown);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.fg input{width:100%;padding:11px 14px;border:2px solid #E8E0D8;border-radius:10px;font-family:'Nunito',sans-serif;font-size:14px;outline:none;background:#FAFAF8;transition:border-color .2s}
+.fg input:focus{border-color:var(--orange)}
+.err-msg{color:var(--red);font-size:12px;font-weight:700;margin-bottom:10px;display:none;padding:8px 12px;background:#FEF0F0;border-radius:8px}
+.ok-msg{color:var(--green);font-size:12px;font-weight:700;margin-bottom:10px;display:none;padding:8px 12px;background:#F0FEF4;border-radius:8px}
+.btn-full{width:100%;padding:13px;border:none;border-radius:10px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:900;cursor:pointer;transition:all .2s;margin-bottom:8px}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{background:var(--brown)}
+.btn-gray{background:#F0F0F0;color:var(--gray)}
+.btn-gray:hover{background:#E0E0E0}
+.btn-link{background:none;border:none;color:var(--orange);font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;text-decoration:underline;width:100%;padding:6px}
+.tab-switch{display:flex;gap:0;margin-bottom:20px;border-radius:10px;overflow:hidden;border:2px solid #E8E0D8}
+.tab-switch button{flex:1;padding:10px;border:none;background:#FAFAF8;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;color:var(--gray);transition:all .2s}
+.tab-switch button.active{background:var(--red);color:#fff}
+
+/* GUEST NAME MODAL */
+#guestBox .box{text-align:center}
+.guest-name-display{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--brown);letter-spacing:2px;background:#FFF8F0;padding:12px 20px;border-radius:12px;margin:16px 0;display:inline-block}
+
+/* NAV */
+#appNav{position:sticky;top:0;z-index:998;height:64px;background:var(--brown);display:none;align-items:center;justify-content:space-between;padding:0 32px;box-shadow:0 3px 20px rgba(0,0,0,.4)}
+.nav-logo-wrap{display:flex;align-items:center;gap:10px;cursor:pointer}
+.nav-logo-icon{width:40px;height:40px;background:var(--yellow);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px}
+.nav-logo-text{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--yellow);letter-spacing:2px}
+.nav-logo-text span{color:#fff}
+.nav-right{display:flex;align-items:center;gap:6px}
+.nav-btn{color:#F5DEB3;text-decoration:none;font-weight:700;font-size:12px;padding:6px 14px;border-radius:22px;transition:all .2s;background:none;border:none;cursor:pointer;font-family:'Nunito',sans-serif;white-space:nowrap}
+.nav-btn:hover{background:var(--yellow);color:var(--dark)}
+.nav-btn.cart{background:var(--red);color:#fff;position:relative}
+.nav-btn.cart:hover{background:#E74C3C}
+.cart-badge{position:absolute;top:-5px;right:-5px;background:var(--yellow);color:var(--dark);width:17px;height:17px;border-radius:50%;font-size:9px;font-weight:900;display:none;align-items:center;justify-content:center}
+.pill{font-size:10px;font-weight:800;padding:4px 10px;border-radius:16px;letter-spacing:.5px}
+.pill.guest{background:rgba(255,255,255,.15);color:#F5DEB3}
+.pill.pembeli{background:#2980B9;color:#fff}
+.pill.admin{background:var(--red);color:#fff}
+
+/* HERO */
+#pembeliPage,#guestContentPage{display:none}
+.hero{background:linear-gradient(135deg,var(--brown) 0%,#5D2508 50%,#8B3A0F 100%);min-height:340px;display:flex;align-items:center;padding:36px;position:relative;overflow:hidden}
+.hero-content{position:relative;z-index:1;max-width:440px}
+.hero-label{display:inline-block;background:var(--yellow);color:var(--dark);font-size:11px;font-weight:900;letter-spacing:2px;text-transform:uppercase;padding:4px 12px;border-radius:18px;margin-bottom:14px}
+.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(44px,6vw,72px);color:#fff;line-height:.95;letter-spacing:2px;margin-bottom:12px}
+.hero h1 span{color:var(--yellow)}
+.hero p{color:#F5DEB3;font-size:14px;line-height:1.6;margin-bottom:24px;max-width:340px}
+.hero-btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:11px 24px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;border:none;border-radius:28px;cursor:pointer;text-decoration:none;transition:all .2s}
+.btn-primary{background:var(--yellow);color:var(--dark)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 5px 20px rgba(241,196,15,.5)}
+.btn-outline{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.4)}
+.btn-outline:hover{border-color:#fff;background:rgba(255,255,255,.1)}
+.hero-img{position:absolute;right:32px;top:50%;transform:translateY(-50%);font-size:140px;animation:float 3s ease-in-out infinite;user-select:none}
+@keyframes float{0%,100%{transform:translateY(-50%) translateY(0)}50%{transform:translateY(-50%) translateY(-12px)}}
+
+/* SECTION */
+.section{padding:52px 32px}
+.section-header{text-align:center;margin-bottom:38px}
+.section-tag{display:inline-block;background:var(--red);color:#fff;font-size:10px;font-weight:900;letter-spacing:3px;text-transform:uppercase;padding:4px 13px;border-radius:18px;margin-bottom:11px}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(30px,5vw,48px);color:var(--brown);letter-spacing:2px}
+.section-title span{color:var(--red)}
+.section-sub{color:var(--gray);font-size:13px;margin-top:7px}
+.menu-tabs{display:flex;justify-content:center;gap:7px;margin-bottom:28px;flex-wrap:wrap}
+.tab-btn{padding:8px 22px;border-radius:28px;border:2px solid #DDD;background:#fff;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:all .2s;color:var(--gray)}
+.tab-btn.active,.tab-btn:hover{background:var(--red);border-color:var(--red);color:#fff}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px;max-width:1200px;margin:0 auto}
+.menu-card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 3px 18px rgba(0,0,0,.08);transition:all .25s;border:1.5px solid transparent}
+.menu-card:hover{transform:translateY(-5px);box-shadow:0 10px 32px rgba(0,0,0,.13);border-color:var(--yellow)}
+.menu-card-img{height:155px;background:linear-gradient(135deg,#FFF3E0,#FFE0B2);display:flex;align-items:center;justify-content:center;font-size:76px;position:relative}
+.menu-card-badge{position:absolute;top:9px;right:9px;background:var(--red);color:#fff;font-size:10px;font-weight:900;padding:3px 9px;border-radius:18px;text-transform:uppercase}
+.promo-badge{background:var(--orange)!important}
+.menu-card-body{padding:15px}
+.menu-card-name{font-size:14px;font-weight:900;color:var(--brown);margin-bottom:5px;line-height:1.3}
+.menu-card-desc{font-size:12px;color:var(--gray);line-height:1.5;margin-bottom:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.menu-card-footer{display:flex;align-items:center;justify-content:space-between}
+.menu-card-price{font-family:'Bebas Neue',sans-serif;font-size:21px;color:var(--red)}
+.add-btn{width:34px;height:34px;background:var(--red);color:#fff;border:none;border-radius:50%;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.add-btn:hover{background:var(--brown);transform:scale(1.1)}
+.promo-banner{background:linear-gradient(135deg,var(--orange),#D35400);border-radius:20px;padding:30px 38px;display:flex;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto 28px;gap:18px;flex-wrap:wrap}
+.promo-banner h3{font-family:'Bebas Neue',sans-serif;font-size:32px;color:#fff;letter-spacing:2px;margin-bottom:5px}
+.promo-banner p{color:rgba(255,255,255,.85);font-size:13px}
+
+/* PESANAN SAYA */
+.my-orders{max-width:800px;margin:0 auto}
+.my-order-card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.07);margin-bottom:14px;overflow:hidden;border-left:5px solid #DDD}
+.my-order-card.pending{border-left-color:#E67E22}
+.my-order-card.dikonfirmasi{border-left-color:#2980B9}
+.my-order-card.dikirim{border-left-color:#8E44AD}
+.my-order-card.selesai{border-left-color:#27AE60}
+.my-order-header{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;cursor:pointer}
+.my-order-header:hover{background:#FAFAFA}
+.my-order-id{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--brown);letter-spacing:1px}
+.my-order-meta{flex:1;padding:0 12px}
+.my-order-meja{font-weight:900;font-size:13px;color:var(--dark)}
+.my-order-time{font-size:11px;color:var(--gray)}
+.my-order-right{display:flex;align-items:center;gap:8px}
+.my-order-total{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--red)}
+.status-badge{padding:4px 10px;border-radius:16px;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.5px}
+.status-badge.pending{background:#FEF3E2;color:#E67E22}
+.status-badge.dikonfirmasi{background:#EBF5FB;color:#2980B9}
+.status-badge.dikirim{background:#F5EEF8;color:#8E44AD}
+.status-badge.selesai{background:#EAFAF1;color:#27AE60}
+.my-order-detail{display:none;padding:0 18px 14px;border-top:1px solid #F0F0F0}
+.my-order-detail.open{display:block}
+.detail-item{display:flex;justify-content:space-between;padding:6px 10px;background:#FFF8F0;border-radius:7px;margin-bottom:4px;font-size:13px}
+.detail-item-name{font-weight:700;color:var(--brown)}
+.detail-item-price{color:var(--red);font-weight:800}
+.detail-total{display:flex;justify-content:space-between;padding:9px 10px;background:var(--brown);border-radius:7px;color:#fff;margin-top:3px}
+.detail-total span:last-child{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--yellow)}
+
+/* CART */
+.cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:none}
+.cart-overlay.open{display:block}
+.cart-sidebar{position:fixed;top:0;right:-420px;width:390px;height:100vh;background:#fff;z-index:1001;display:flex;flex-direction:column;box-shadow:-5px 0 36px rgba(0,0,0,.2);transition:right .3s;max-width:100vw}
+.cart-sidebar.open{right:0}
+.cart-header{padding:18px 20px;background:var(--brown);color:#fff;display:flex;align-items:center;justify-content:space-between}
+.cart-header h2{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px}
+.close-cart{width:30px;height:30px;background:rgba(255,255,255,.15);border:none;border-radius:50%;color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.close-cart:hover{background:rgba(255,255,255,.3)}
+.cart-items{flex:1;overflow-y:auto;padding:12px}
+.cart-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F0F0F0}
+.cart-item-icon{font-size:30px}
+.cart-item-info{flex:1}
+.cart-item-name{font-weight:800;font-size:12px;color:var(--brown)}
+.cart-item-price{font-size:11px;color:var(--red);font-weight:700}
+.cart-item-qty{display:flex;align-items:center;gap:6px}
+.qty-btn{width:22px;height:22px;background:#F5F5F5;border:none;border-radius:50%;font-size:13px;cursor:pointer;font-weight:900;color:var(--brown);display:flex;align-items:center;justify-content:center}
+.qty-btn:hover{background:var(--yellow)}
+.qty-num{font-weight:900;font-size:12px;min-width:15px;text-align:center}
+.cart-empty{text-align:center;padding:44px 18px;color:var(--gray)}
+.cart-empty-icon{font-size:44px;margin-bottom:9px}
+.cart-footer{padding:14px 18px;border-top:2px solid #F0F0F0;background:#FAFAFA}
+.cart-total-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:11px}
+.cart-total-label{font-weight:700;color:var(--gray);font-size:13px}
+.cart-total-price{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--red)}
+.checkout-btn{width:100%;padding:13px;background:var(--red);color:#fff;border:none;border-radius:11px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:900;cursor:pointer;transition:all .2s}
+.checkout-btn:hover{background:var(--brown)}
+
+/* CHECKOUT MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2000;display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:20px;padding:28px;width:440px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 18px 70px rgba(0,0,0,.3)}
+.modal h2{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--brown);letter-spacing:2px;margin-bottom:18px}
+.meja-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.meja-btn{padding:10px 4px;border-radius:8px;border:2px solid #E8E0D8;background:#FAFAF8;font-family:'Bebas Neue',sans-serif;font-size:16px;cursor:pointer;transition:all .2s;color:var(--brown);text-align:center;line-height:1.1}
+.meja-btn:hover{border-color:var(--orange);background:#FFF8F0}
+.meja-btn.selected{border-color:var(--red);background:var(--red);color:#fff}
+.meja-sub{font-family:'Nunito',sans-serif;font-size:8px;font-weight:700;display:block;margin-top:1px;opacity:.8}
+.order-summary{background:#FFF8F0;border-radius:11px;padding:13px;margin:13px 0;border:1.5px solid #FFE0B2}
+.order-summary h4{font-weight:900;color:var(--brown);margin-bottom:8px;font-size:11px;text-transform:uppercase}
+.order-summary-item{display:flex;justify-content:space-between;font-size:12px;color:var(--gray);padding:3px 0}
+.order-summary-total{display:flex;justify-content:space-between;font-weight:900;color:var(--red);font-size:14px;margin-top:8px;padding-top:8px;border-top:2px dashed #FFE0B2}
+.modal-actions{display:flex;gap:8px;margin-top:16px}
+.btn-cancel{flex:1;padding:11px;background:#F0F0F0;border:none;border-radius:9px;font-size:13px;font-weight:800;cursor:pointer;color:var(--gray);font-family:'Nunito',sans-serif}
+.btn-cancel:hover{background:#E0E0E0}
+.btn-submit{flex:2;padding:11px;background:var(--red);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:900;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .2s}
+.btn-submit:hover{background:var(--brown)}
+.btn-submit:disabled{background:#CCC;cursor:not-allowed}
+
+/* SUCCESS */
+.success-modal{text-align:center;padding:12px 0}
+.success-icon{font-size:56px;margin-bottom:11px}
+.order-number{display:inline-block;background:#E8F5E9;color:#27AE60;font-weight:900;font-size:16px;padding:6px 18px;border-radius:24px;margin:8px 0}
+.meja-info-box{display:inline-block;background:var(--yellow);color:var(--dark);font-family:'Bebas Neue',sans-serif;font-size:20px;padding:6px 20px;border-radius:9px;margin:6px 0;letter-spacing:1px}
+.status-tracker{display:flex;justify-content:center;margin:14px 0;position:relative}
+.status-tracker::before{content:'';position:absolute;top:15px;left:10%;right:10%;height:3px;background:#E0E0E0;z-index:0}
+.tracker-step{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;position:relative;z-index:1}
+.tdot{width:30px;height:30px;border-radius:50%;background:#E0E0E0;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .4s}
+.tdot.done{background:#27AE60}
+.tdot.active{background:var(--yellow);animation:pulse2 1s infinite}
+@keyframes pulse2{0%,100%{box-shadow:0 0 0 0 rgba(241,196,15,.4)}50%{box-shadow:0 0 0 6px rgba(241,196,15,0)}}
+.tlabel{font-size:9px;font-weight:800;color:var(--gray);text-align:center}
+
+/* ADMIN */
+#adminPage{display:none;background:#F0F0F0;min-height:100vh}
+.admin-wrap{max-width:1080px;margin:0 auto;padding:22px}
+.admin-title{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--brown);letter-spacing:2px}
+.admin-sub{color:var(--gray);font-size:12px;margin-top:2px;margin-bottom:16px}
+.view-tabs{display:flex;gap:7px;margin-bottom:16px}
+.view-btn{padding:7px 16px;border-radius:18px;border:2px solid #DDD;background:#fff;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;cursor:pointer;color:var(--gray);transition:all .2s}
+.view-btn.active{background:var(--brown);border-color:var(--brown);color:#fff}
+.meja-overview{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin-bottom:20px}
+.meja-card{background:#fff;border-radius:12px;padding:15px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.07);border:3px solid transparent;cursor:pointer;transition:all .2s}
+.meja-card:hover{transform:translateY(-3px)}
+.meja-card.ada{border-color:var(--orange);background:#FFF8F0}
+.meja-card.baru{border-color:var(--red);animation:pulse3 1.5s infinite}
+@keyframes pulse3{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.3)}50%{box-shadow:0 0 0 8px rgba(192,57,43,0)}}
+.meja-num{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--brown)}
+.meja-ic{font-size:20px;margin:2px 0}
+.meja-st{font-size:10px;font-weight:800;color:var(--gray)}
+.meja-st.aktif{color:var(--red)}
+.meja-ct{font-size:9px;color:var(--orange);font-weight:700}
+.filter-tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.filter-btn{padding:6px 15px;border-radius:18px;border:2px solid #DDD;background:#fff;font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;cursor:pointer;transition:all .2s;color:var(--gray)}
+.filter-btn.active{background:var(--brown);border-color:var(--brown);color:#fff}
+.pesanan-list{display:flex;flex-direction:column;gap:10px}
+.pcard{background:#fff;border-radius:12px;box-shadow:0 2px 9px rgba(0,0,0,.07);overflow:hidden;border-left:5px solid #DDD}
+.pcard.pending{border-left-color:#E67E22}
+.pcard.dikonfirmasi{border-left-color:#2980B9}
+.pcard.dikirim{border-left-color:#8E44AD}
+.pcard.selesai{border-left-color:#27AE60}
+.pcard-header{padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;cursor:pointer}
+.pcard-header:hover{background:#FAFAFA}
+.pcard-left{display:flex;align-items:center;gap:10px}
+.pcard-id{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--brown);letter-spacing:1px;min-width:54px}
+.meja-badge{background:var(--yellow);color:var(--dark);font-family:'Bebas Neue',sans-serif;font-size:17px;padding:4px 10px;border-radius:7px;min-width:66px;text-align:center}
+.pcard-meta{flex:1}
+.pcard-nama{font-weight:900;font-size:12px}
+.pcard-time{font-size:10px;color:var(--gray)}
+.pcard-right{display:flex;align-items:center;gap:7px}
+.pcard-total{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--red)}
+.sbadge{padding:3px 9px;border-radius:16px;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.sbadge.pending{background:#FEF3E2;color:#E67E22}
+.sbadge.dikonfirmasi{background:#EBF5FB;color:#2980B9}
+.sbadge.dikirim{background:#F5EEF8;color:#8E44AD}
+.sbadge.selesai{background:#EAFAF1;color:#27AE60}
+.chv{font-size:10px;color:var(--gray);transition:transform .2s;display:inline-block}
+.chv.open{transform:rotate(180deg)}
+.pcard-detail{display:none;padding:0 16px 12px;border-top:1px solid #F0F0F0}
+.pcard-detail.open{display:block}
+.pdl{font-size:9px;font-weight:900;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;margin:10px 0 5px}
+.pitem{display:flex;justify-content:space-between;padding:5px 9px;background:#FFF8F0;border-radius:6px;margin-bottom:3px;font-size:12px}
+.pitem-nm{font-weight:700;color:var(--brown)}
+.pitem-pr{color:var(--red);font-weight:800}
+.ptotal{display:flex;justify-content:space-between;padding:8px 9px;background:var(--brown);border-radius:6px;color:#fff;margin-top:3px}
+.ptotal span:last-child{font-family:'Bebas Neue',sans-serif;font-size:15px;color:var(--yellow)}
+.upd{margin-top:10px;padding-top:10px;border-top:1px dashed #E0E0E0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.upd-lbl{font-size:10px;font-weight:800;color:var(--gray)}
+.sbtn{padding:5px 10px;border-radius:16px;border:2px solid transparent;font-family:'Nunito',sans-serif;font-size:10px;font-weight:800;cursor:pointer;transition:all .2s;opacity:.6}
+.sbtn:hover{transform:scale(1.05);opacity:1}
+.sbtn:disabled{cursor:default;transform:none;opacity:1}
+.sbtn.s-pending{background:#FEF3E2;color:#E67E22;border-color:#E67E22}
+.sbtn.s-dikonfirmasi{background:#EBF5FB;color:#2980B9;border-color:#2980B9}
+.sbtn.s-dikirim{background:#F5EEF8;color:#8E44AD;border-color:#8E44AD}
+.sbtn.s-selesai{background:#EAFAF1;color:#27AE60;border-color:#27AE60}
+.empty-state{text-align:center;padding:60px;color:var(--gray);font-size:14px}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--brown);color:#fff;padding:12px 18px;border-radius:11px;font-weight:700;font-size:12px;box-shadow:0 5px 20px rgba(0,0,0,.2);transform:translateY(70px);opacity:0;transition:all .3s;z-index:9999;max-width:280px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ok{background:#27AE60}
+.toast.err{background:var(--red)}
+
+footer{background:var(--brown);color:#F5DEB3;text-align:center;padding:28px;font-size:12px;line-height:1.8}
+footer strong{color:var(--yellow)}
+</style>
+</head>
+<body>
+
+<!-- ══ HALAMAN PILIH ROLE ══ -->
+<div id="rolePage">
+  <div class="role-logo">🌮 EL <span>MAKNYUSO</span></div>
+  <div class="role-tagline">Tortila Meksiko Terenak — Pilih cara aksesmu</div>
+  <div class="role-cards">
+    <div class="role-card" onclick="enterGuest()">
+      <div class="role-card-icon">👤</div>
+      <div class="role-card-title">GUEST</div>
+      <div class="role-card-desc">Isi nama → pesan → cek status pesanan</div>
+    </div>
+    <div class="role-card" onclick="showAuthModal()">
+      <div class="role-card-icon">🛒</div>
+      <div class="role-card-title">PEMBELI</div>
+      <div class="role-card-desc">Login/daftar → pesan tanpa isi nama → lihat histori</div>
+    </div>
+    <div class="role-card" onclick="showAdminLogin()">
+      <div class="role-card-icon">👨‍🍳</div>
+      <div class="role-card-title">ADMIN</div>
+      <div class="role-card-desc">Dapur & kasir — kelola pesanan masuk</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ GUEST: ISI NAMA ══ -->
+<div class="overlay" id="guestBox">
+  <div class="box" style="text-align:center">
+    <h2>👤 MASUK SEBAGAI GUEST</h2>
+    <p class="box-sub">Masukkan namamu untuk mulai pesan dan cek status</p>
+    <div class="err-msg" id="guestErr"></div>
+    <div class="fg" style="text-align:left">
+      <label>Nama Kamu</label>
+      <input type="text" id="guestName" placeholder="Contoh: Budi" onkeydown="if(event.key==='Enter')confirmGuest()">
+    </div>
+    <button class="btn-full btn-red" onclick="confirmGuest()">👤 Masuk sebagai Guest</button>
+    <button class="btn-full btn-gray" onclick="closeOverlay('guestBox')">Batal</button>
+  </div>
+</div>
+
+<!-- ══ PEMBELI: LOGIN / REGISTER ══ -->
+<div class="overlay" id="authBox">
+  <div class="box">
+    <div class="tab-switch">
+      <button class="active" id="tabLogin" onclick="switchTab('login')">Login</button>
+      <button id="tabRegister" onclick="switchTab('register')">Daftar</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="formLogin">
+      <h2>🔑 LOGIN</h2>
+      <p class="box-sub">Masuk ke akunmu dan langsung pesan!</p>
+      <div class="err-msg" id="loginErr"></div>
+      <div class="fg"><label>Username</label><input type="text" id="loginUser" placeholder="username kamu"></div>
+      <div class="fg"><label>Password</label><input type="password" id="loginPass" placeholder="••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="btn-full btn-red" onclick="doLogin()">Masuk</button>
+      <button class="btn-full btn-gray" onclick="closeOverlay('authBox')">Batal</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="formRegister" style="display:none">
+      <h2>📝 DAFTAR</h2>
+      <p class="box-sub">Buat akun baru untuk mulai pesan!</p>
+      <div class="err-msg" id="regErr"></div>
+      <div class="ok-msg" id="regOk"></div>
+      <div class="fg"><label>Nama Lengkap</label><input type="text" id="regNama" placeholder="Nama kamu"></div>
+      <div class="fg"><label>Username</label><input type="text" id="regUser" placeholder="min. 3 karakter"></div>
+      <div class="fg"><label>Password</label><input type="password" id="regPass" placeholder="min. 4 karakter" onkeydown="if(event.key==='Enter')doRegister()"></div>
+      <button class="btn-full btn-red" onclick="doRegister()">Daftar Sekarang</button>
+      <button class="btn-full btn-gray" onclick="closeOverlay('authBox')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADMIN LOGIN ══ -->
+<div class="overlay" id="adminLoginBox">
+  <div class="box" style="text-align:center">
+    <h2>🔐 ADMIN LOGIN</h2>
+    <p class="box-sub">Password khusus dapur/kasir</p>
+    <div class="err-msg" id="adminErr"></div>
+    <div class="fg" style="text-align:left">
+      <label>Password Admin</label>
+      <input type="password" id="adminPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doAdminLogin()">
+    </div>
+    <button class="btn-full btn-red" onclick="doAdminLogin()">Masuk sebagai Admin</button>
+    <button class="btn-full btn-gray" onclick="closeOverlay('adminLoginBox')">Batal</button>
+  </div>
+</div>
+
+<!-- ══ NAV ══ -->
+<nav id="appNav">
+  <div class="nav-logo-wrap" onclick="backToRole()">
+    <div class="nav-logo-icon">🌮</div>
+    <div class="nav-logo-text">EL <span>MAKNYUSO</span></div>
+  </div>
+  <div class="nav-right" id="navRight"></div>
+</nav>
+
+<!-- ══ GUEST & PEMBELI PAGE ══ -->
+<div id="pembeliPage">
+  <header class="hero">
+    <div class="hero-content">
+      <div class="hero-label" id="heroLabel">🪑 Pesan dari Mejamu!</div>
+      <h1>NIKMATI<br><span>TORTILA</span><br>TERBAIK!</h1>
+      <p id="heroDesc">Pilih menu, pilih meja, makanan segera diantarkan!</p>
+      <div class="hero-btns">
+        <a href="#menuSection" class="btn btn-primary">🌮 Lihat Menu</a>
+        <a href="#promoSection" class="btn btn-outline">🔥 Promo</a>
+      </div>
+    </div>
+    <div class="hero-img">🌮</div>
+  </header>
+
+  <!-- PESANAN SAYA -->
+  <section class="section" id="myOrdersSection" style="display:none;background:#F9F5F0">
+    <div class="section-header">
+      <div class="section-tag" style="background:var(--green)">📋 Riwayat</div>
+      <h2 class="section-title">PESANAN <span>SAYA</span></h2>
+      <p class="section-sub" id="myOrdersSub">Klik pesanan untuk lihat detail dan status terkini</p>
+    </div>
+    <div class="my-orders" id="myOrdersList"><div class="empty-state">⏳ Memuat...</div></div>
+  </section>
+
+  <section class="section" id="menuSection">
+    <div class="section-header">
+      <div class="section-tag">🌮 Menu</div>
+      <h2 class="section-title">TORTILA <span>EL MAKNYUSO</span></h2>
+      <p class="section-sub">Pilih menu favoritmu!</p>
+    </div>
+    <div class="menu-tabs">
+      <button class="tab-btn active" onclick="filterMenu('tortila',this)">🌮 Tortila</button>
+      <button class="tab-btn" onclick="filterMenu('promo',this)">🔥 Promo</button>
+      <button class="tab-btn" onclick="filterMenu(null,this)">🍽️ Semua</button>
+    </div>
+    <div class="menu-grid" id="menuGrid"><div style="text-align:center;padding:50px;font-size:44px">🌮</div></div>
+  </section>
+
+  <section class="section" id="promoSection" style="background:#FFF3E0">
+    <div class="section-header">
+      <div class="section-tag" style="background:var(--orange)">🔥 Promo</div>
+      <h2 class="section-title">HEMAT <span>LEBIH BANYAK</span></h2>
+      <p class="section-sub">Promo spesial El Maknyuso!</p>
+    </div>
+    <div class="promo-banner">
+      <div><h3>WEEKEND FIESTA 🎉</h3><p>Beli 2 tortila, gratis 1 nachos! Sabtu & Minggu.</p></div>
+      <a href="#menuSection" class="btn btn-primary">Cek Promo</a>
+    </div>
+    <div class="menu-grid" id="promoGrid"><div style="text-align:center;padding:50px;font-size:44px">🌮</div></div>
+  </section>
+
+  <footer>
+    <p><strong>🌮 El Maknyuso</strong> - Tortila Meksiko Terenak se-Nusantara</p>
+    <p>Tugas Besar Komputasi Awan | Universitas Telkom</p>
+    <p style="margin-top:5px;opacity:.5;font-size:10px">FE: 192.168.56.30 | BE: 192.168.56.20 | DB: 192.168.56.10</p>
+  </footer>
+</div>
+
+<!-- CART -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<aside class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header"><h2>🛒 Keranjang</h2><button class="close-cart" onclick="closeCart()">✕</button></div>
+  <div class="cart-items" id="cartItems"><div class="cart-empty"><div class="cart-empty-icon">🌮</div><p>Kosong.</p></div></div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-total-row"><span class="cart-total-label">Total</span><span class="cart-total-price" id="cartTotal">Rp 0</span></div>
+    <button class="checkout-btn" onclick="openCheckout()">🪑 Pesan ke Meja!</button>
+  </div>
+</aside>
+
+<!-- CHECKOUT -->
+<div class="modal-overlay" id="checkoutOverlay">
+  <div class="modal">
+    <h2>🪑 Pilih Meja</h2>
+    <div class="fg" id="namaSection">
+      <label>Nama Pemesan</label>
+      <input type="text" id="namaInput" placeholder="Nama kamu">
+    </div>
+    <div class="fg">
+      <label>Nomor Meja</label>
+      <div class="meja-grid" id="mejaGrid"></div>
+    </div>
+    <div class="order-summary" id="orderSummary"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeCheckout()">Batal</button>
+      <button class="btn-submit" id="submitBtn" onclick="submitOrder()">🌮 Pesan!</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="modal-overlay" id="successOverlay">
+  <div class="modal">
+    <div class="success-modal">
+      <div class="success-icon">🎉</div>
+      <h2 style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:#27AE60;letter-spacing:2px;margin-bottom:6px">Pesanan Masuk!</h2>
+      <div class="meja-info-box" id="successMeja">🪑 Meja 1</div><br>
+      <p style="color:#999;font-size:11px;margin-top:4px">Nomor Pesanan</p>
+      <div class="order-number" id="orderNumber">#0001</div>
+      <div class="status-tracker">
+        <div class="tracker-step"><div class="tdot done" id="dot0">✓</div><div class="tlabel">Diterima</div></div>
+        <div class="tracker-step"><div class="tdot" id="dot1">👨‍🍳</div><div class="tlabel">Dimasak</div></div>
+        <div class="tracker-step"><div class="tdot" id="dot2">🛵</div><div class="tlabel">Dikirim</div></div>
+        <div class="tracker-step"><div class="tdot" id="dot3">✅</div><div class="tlabel">Selesai</div></div>
+      </div>
+      <p style="color:#666;font-size:11px;line-height:1.6">Makanan segera diantarkan ke mejamu!</p>
+      <br>
+      <button class="btn-submit" style="width:100%" onclick="closeSuccess()">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADMIN PAGE ══ -->
+<div id="adminPage">
+  <div class="admin-wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:4px">
+      <div>
+        <div class="admin-title">📋 MONITOR PESANAN <span style="font-family:'Nunito',sans-serif;font-size:11px;background:#27AE60;color:#fff;padding:3px 8px;border-radius:12px;font-weight:800;margin-left:6px">🔄 Auto 10s</span></div>
+        <div class="admin-sub" id="adminSub">Memuat...</div>
+      </div>
+      <button class="view-btn" onclick="loadAdmin()" style="background:var(--yellow);border-color:var(--yellow);color:var(--dark)">🔄 Refresh</button>
+    </div>
+    <div class="view-tabs">
+      <button class="view-btn active" onclick="setView('list',this)">📋 List</button>
+      <button class="view-btn" onclick="setView('meja',this)">🪑 Meja</button>
+    </div>
+    <div id="mejaView" style="display:none"><div class="meja-overview" id="mejaOverview"></div></div>
+    <div id="listView">
+      <div class="filter-tabs">
+        <button class="filter-btn active" onclick="doFilter('semua',this)">🍽️ Semua</button>
+        <button class="filter-btn" onclick="doFilter('pending',this)">🟠 Pending</button>
+        <button class="filter-btn" onclick="doFilter('dikonfirmasi',this)">🔵 Konfirmasi</button>
+        <button class="filter-btn" onclick="doFilter('dikirim',this)">🟣 Dikirim</button>
+        <button class="filter-btn" onclick="doFilter('selesai',this)">🟢 Selesai</button>
+      </div>
+      <div class="pesanan-list" id="adminList"><div class="empty-state">⏳ Memuat...</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══ CONFIG ══════════════════════════════════════
+const API        = '/api';
+const ADMIN_PASS = 'dapur123';
+
+// ══ STATE ═══════════════════════════════════════
+let role         = null;   // 'guest'|'pembeli'|'admin'
+let currentUser  = null;   // {id, nama, username} untuk pembeli
+let guestNama    = null;   // nama untuk guest
+let cart         = {};
+let menus        = [];
+let selectedMeja = null;
+let pollInterval = null;
+let adminInt     = null;
+let allPesanan   = [];
+let activeFilter = 'semua';
+
+// ══ UTILS ════════════════════════════════════════
+const API_URL = API;
+function fmt(n){return 'Rp '+Number(n).toLocaleString('id-ID')}
+function fmtT(s){const d=new Date(s);return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}
+function icon(n){return /taco/i.test(n)?'🌮':/burrito/i.test(n)?'🌯':/quesadilla/i.test(n)?'🧀':/nachos/i.test(n)?'🥨':/enchilada|wrap/i.test(n)?'🫔':/paket|combo/i.test(n)?'🎁':'🌮'}
+function slabel(s){return{pending:'🟠 Pending',dikonfirmasi:'🔵 Dikonfirmasi',dikirim:'🟣 Dikirim ke Meja',selesai:'🟢 Selesai'}[s]||s}
+function getMeja(p){return p.nomor_meja||(p.alamat&&p.alamat.replace('Meja ',''))||'?'}
+function toast(msg,type=''){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+function closeOverlay(id){document.getElementById(id).classList.remove('open');}
+function showOverlay(id){document.getElementById(id).classList.add('open');}
+
+// ══ ROLE NAVIGATION ══════════════════════════════
+function enterGuest(){ showOverlay('guestBox'); setTimeout(()=>document.getElementById('guestName').focus(),100); }
+function confirmGuest(){
+  const nama=document.getElementById('guestName').value.trim();
+  const err=document.getElementById('guestErr');
+  if(!nama){err.textContent='Isi nama dulu!';err.style.display='block';return;}
+  err.style.display='none';
+  guestNama=nama; role='guest';
+  closeOverlay('guestBox');
+  showApp();
+}
+
+function showAuthModal(){ showOverlay('authBox'); switchTab('login'); }
+function switchTab(t){
+  document.getElementById('formLogin').style.display=t==='login'?'block':'none';
+  document.getElementById('formRegister').style.display=t==='register'?'block':'none';
+  document.getElementById('tabLogin').classList.toggle('active',t==='login');
+  document.getElementById('tabRegister').classList.toggle('active',t==='register');
+  ['loginErr','regErr','regOk'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+}
+
+async function doLogin(){
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value;
+  const err=document.getElementById('loginErr');
+  err.style.display='none';
+  if(!u||!p){err.textContent='Isi semua field!';err.style.display='block';return;}
+  try{
+    const r=await fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
+    const j=await r.json();
+    if(j.success){
+      currentUser=j.user; role='pembeli';
+      closeOverlay('authBox');
+      showApp();
+    } else {
+      err.textContent=j.message; err.style.display='block';
+    }
+  }catch{err.textContent='Server tidak bisa diakses. Coba lagi.';err.style.display='block';}
+}
+
+async function doRegister(){
+  const nama=document.getElementById('regNama').value.trim();
+  const u=document.getElementById('regUser').value.trim();
+  const p=document.getElementById('regPass').value;
+  const err=document.getElementById('regErr');
+  const ok=document.getElementById('regOk');
+  err.style.display='none'; ok.style.display='none';
+  if(!nama||!u||!p){err.textContent='Isi semua field!';err.style.display='block';return;}
+  try{
+    const r=await fetch(API+'/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nama,username:u,password:p})});
+    const j=await r.json();
+    if(j.success){
+      ok.textContent='✅ '+j.message; ok.style.display='block';
+      setTimeout(()=>switchTab('login'),1500);
+    } else {
+      err.textContent=j.message; err.style.display='block';
+    }
+  }catch{err.textContent='Server tidak bisa diakses.';err.style.display='block';}
+}
+
+function showAdminLogin(){ showOverlay('adminLoginBox'); document.getElementById('adminPass').value=''; document.getElementById('adminErr').style.display='none'; setTimeout(()=>document.getElementById('adminPass').focus(),100); }
+function doAdminLogin(){
+  const p=document.getElementById('adminPass').value;
+  const err=document.getElementById('adminErr');
+  if(p===ADMIN_PASS){ closeOverlay('adminLoginBox'); role='admin'; showApp(); }
+  else { err.textContent='Password salah!'; err.style.display='block'; document.getElementById('adminPass').value=''; }
+}
+
+function showApp(){
+  document.getElementById('rolePage').style.display='none';
+  document.getElementById('appNav').style.display='flex';
+  document.getElementById('pembeliPage').style.display='none';
+  document.getElementById('adminPage').style.display='none';
+
+  const nr=document.getElementById('navRight');
+
+  if(role==='admin'){
+    document.getElementById('adminPage').style.display='block';
+    nr.innerHTML=`<span class="pill admin">👨‍🍳 ADMIN</span><button class="nav-btn" onclick="backToRole()">Keluar ↩</button>`;
+    loadAdmin();
+    adminInt=setInterval(loadAdmin,10000);
+  } else {
+    document.getElementById('pembeliPage').style.display='block';
+    const nama = role==='pembeli' ? currentUser.nama : guestNama;
+    document.getElementById('heroLabel').textContent = role==='pembeli'?'👋 Halo, '+nama+'!':'👤 Guest: '+nama;
+    document.getElementById('heroDesc').textContent  = role==='pembeli'?'Pesan tanpa ribet — langsung pilih menu dan meja!':'Pesan ke meja dan pantau status pesananmu!';
+
+    if(role==='pembeli'){
+      nr.innerHTML=`<a href="#menuSection" class="nav-btn">Menu</a><a href="#promoSection" class="nav-btn">Promo</a><a href="#myOrdersSection" class="nav-btn" onclick="loadMyOrders()">📋 Pesananku</a><button class="nav-btn cart" onclick="toggleCart(event)">🛒<span class="cart-badge" id="cartBadge">0</span></button><span class="pill pembeli">🛒 ${nama}</span><button class="nav-btn" style="opacity:.6;font-size:11px" onclick="backToRole()">Keluar ↩</button>`;
+      document.getElementById('myOrdersSection').style.display='block';
+      loadMyOrders();
+    } else {
+      nr.innerHTML=`<a href="#menuSection" class="nav-btn">Menu</a><a href="#promoSection" class="nav-btn">Promo</a><a href="#myOrdersSection" class="nav-btn" onclick="loadGuestOrders()">📋 Pesananku</a><button class="nav-btn cart" onclick="toggleCart(event)">🛒<span class="cart-badge" id="cartBadge">0</span></button><span class="pill guest">👤 ${nama}</span><button class="nav-btn" style="opacity:.6;font-size:11px" onclick="backToRole()">Keluar ↩</button>`;
+      document.getElementById('myOrdersSection').style.display='block';
+      loadGuestOrders();
+    }
+    loadMenus();
+  }
+}
+
+function backToRole(){
+  if(adminInt)clearInterval(adminInt);
+  if(pollInterval)clearInterval(pollInterval);
+  role=null; currentUser=null; guestNama=null; cart={}; selectedMeja=null; allPesanan=[];
+  document.getElementById('rolePage').style.display='flex';
+  document.getElementById('appNav').style.display='none';
+  document.getElementById('pembeliPage').style.display='none';
+  document.getElementById('adminPage').style.display='none';
+}
+
+// ══ MENUS ════════════════════════════════════════
+async function loadMenus(){
+  try{const r=await fetch(API+'/menus'),j=await r.json();if(j.success){menus=j.data;renderAll();}else fallbackMenus();}
+  catch{fallbackMenus();}
+}
+function fallbackMenus(){
+  menus=[
+    {id:1,nama:'Tortila Taco El Maknyuso',deskripsi:'Tortila jagung crispy isi daging sapi berbumbu meksiko, salsa tomat segar, dan keju cheddar leleh',harga:35000,kategori:'tortila'},
+    {id:2,nama:'Burrito Grande',deskripsi:'Tortila besar berisi nasi merah, kacang hitam, ayam grilled pedas, guacamole, dan sour cream',harga:45000,kategori:'tortila'},
+    {id:3,nama:'Quesadilla Keju Spesial',deskripsi:'Tortila panggang double layer dengan keju mozzarella meleleh dan campuran paprika tiga warna',harga:38000,kategori:'tortila'},
+    {id:4,nama:'Nachos El Maknyuso',deskripsi:'Tortila chips renyah dengan topping beef minced, salsa jalapeno, keju cheddar, dan krim asam',harga:42000,kategori:'tortila'},
+    {id:5,nama:'Enchilada Pedas Gila',deskripsi:'Tortila gulung isi ayam suwir pedas, dibalur saus enchilada merah, dilumer keju dan dipanggang',harga:40000,kategori:'tortila'},
+    {id:6,nama:'Wrap Meksiko Segar',deskripsi:'Tortila soft berisi selada segar, ayam panggang, avocado, tomat ceri, dan saus chipotle',harga:33000,kategori:'tortila'},
+    {id:7,nama:'PROMO: Paket Duo Taco',deskripsi:'Dapatkan 2 Taco El Maknyuso + 1 minuman GRATIS! Hemat 25%',harga:55000,kategori:'promo'},
+    {id:8,nama:'PROMO: Combo Fiesta',deskripsi:'Burrito Grande + Nachos + 2 minuman pilihan. Harga spesial akhir pekan!',harga:85000,kategori:'promo'}
+  ];renderAll();
+}
+function renderAll(){
+  renderGrid(menus.filter(m=>m.kategori==='tortila'),'menuGrid');
+  renderGrid(menus.filter(m=>m.kategori==='promo'),'promoGrid');
+}
+function renderGrid(list,id){
+  document.getElementById(id).innerHTML=list.length?list.map(m=>`
+    <div class="menu-card">
+      <div class="menu-card-img">${icon(m.nama)}<div class="menu-card-badge ${m.kategori==='promo'?'promo-badge':''}">${m.kategori==='promo'?'🔥 PROMO':'🌮 TORTILA'}</div></div>
+      <div class="menu-card-body">
+        <div class="menu-card-name">${m.nama}</div>
+        <div class="menu-card-desc">${m.deskripsi}</div>
+        <div class="menu-card-footer"><div class="menu-card-price">${fmt(m.harga)}</div>
+        <button class="add-btn" onclick="add(${m.id},'${m.nama.replace(/'/g,"\\'")}',${m.harga},'${icon(m.nama)}')">+</button></div>
+      </div>
+    </div>`).join(''):'<div style="text-align:center;padding:46px;color:#999">Tidak ada menu.</div>';
+}
+function filterMenu(kat,btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');
+  const f=kat?menus.filter(m=>m.kategori===kat):menus;
+  renderGrid(f.filter(m=>m.kategori==='tortila'),'menuGrid');
+  renderGrid(f.filter(m=>m.kategori==='promo'),'promoGrid');
+}
+
+// ══ CART ═════════════════════════════════════════
+function add(id,nama,harga,ic){
+  cart[id]=cart[id]?{...cart[id],jumlah:cart[id].jumlah+1}:{nama,harga,jumlah:1,icon:ic};
+  updateCart();
+  const b=document.getElementById('cartBadge');if(b){b.style.transform='scale(1.6)';setTimeout(()=>b.style.transform='scale(1)',200);}
+}
+function chg(id,d){if(!cart[id])return;cart[id].jumlah+=d;if(cart[id].jumlah<=0)delete cart[id];updateCart();}
+function updateCart(){
+  const its=Object.entries(cart),tot=its.reduce((s,[,v])=>s+v.harga*v.jumlah,0),cnt=its.reduce((s,[,v])=>s+v.jumlah,0);
+  const b=document.getElementById('cartBadge');if(b){b.textContent=cnt;b.style.display=cnt?'flex':'none';}
+  const ci=document.getElementById('cartItems'),cf=document.getElementById('cartFooter');
+  if(!its.length){ci.innerHTML='<div class="cart-empty"><div class="cart-empty-icon">🌮</div><p>Kosong.</p></div>';cf.style.display='none';return;}
+  ci.innerHTML=its.map(([id,v])=>`<div class="cart-item"><div class="cart-item-icon">${v.icon}</div><div class="cart-item-info"><div class="cart-item-name">${v.nama}</div><div class="cart-item-price">${fmt(v.harga)} x${v.jumlah} = ${fmt(v.harga*v.jumlah)}</div></div><div class="cart-item-qty"><button class="qty-btn" onclick="chg(${id},-1)">-</button><span class="qty-num">${v.jumlah}</span><button class="qty-btn" onclick="chg(${id},+1)">+</button></div></div>`).join('');
+  document.getElementById('cartTotal').textContent=fmt(tot);cf.style.display='block';
+}
+function toggleCart(e){e.preventDefault();document.getElementById('cartSidebar').classList.toggle('open');document.getElementById('cartOverlay').classList.toggle('open');}
+function closeCart(){document.getElementById('cartSidebar').classList.remove('open');document.getElementById('cartOverlay').classList.remove('open');}
+
+// ══ CHECKOUT ══════════════════════════════════════
+function buildMejaGrid(){
+  const g=document.getElementById('mejaGrid');g.innerHTML='';
+  for(let i=1;i<=20;i++){
+    const b=document.createElement('button');b.className='meja-btn';
+    b.innerHTML=i+'<span class="meja-sub">Meja</span>';
+    b.onclick=()=>{document.querySelectorAll('.meja-btn').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');selectedMeja=i;};
+    g.appendChild(b);
+  }
+}
+function openCheckout(){
+  closeCart();buildMejaGrid();selectedMeja=null;
+  // Kalau pembeli, sembunyikan field nama (sudah ada dari akun)
+  const ns=document.getElementById('namaSection');
+  if(role==='pembeli'){ns.style.display='none';}
+  else{ns.style.display='block';document.getElementById('namaInput').value=guestNama||'';}
+  const its=Object.entries(cart),tot=its.reduce((s,[,v])=>s+v.harga*v.jumlah,0);
+  document.getElementById('orderSummary').innerHTML=`<h4>Ringkasan</h4>${its.map(([,v])=>`<div class="order-summary-item"><span>${v.icon} ${v.nama} x${v.jumlah}</span><span>${fmt(v.harga*v.jumlah)}</span></div>`).join('')}<div class="order-summary-total"><span>Total</span><span>${fmt(tot)}</span></div>`;
+  showOverlay('checkoutOverlay');
+}
+function closeCheckout(){closeOverlay('checkoutOverlay');}
+
+async function submitOrder(){
+  const nama = role==='pembeli' ? currentUser.nama : document.getElementById('namaInput').value.trim();
+  if(!nama){alert('Isi nama dulu!');return;}
+  if(!selectedMeja){alert('Pilih nomor meja dulu!');return;}
+  const items=Object.entries(cart).map(([id,v])=>({menu_id:+id,jumlah:v.jumlah}));
+  const btn=document.getElementById('submitBtn');btn.disabled=true;btn.textContent='Memproses...';
+  try{
+    const body={nama_pembeli:nama, nomor_meja:selectedMeja, items};
+    if(role==='pembeli') body.user_id=currentUser.id;
+    const r=await fetch(API+'/pesanan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json();
+    if(j.success){showOK(j.pesanan_id,selectedMeja);}
+    else{alert('Error: '+j.message);}
+  }catch{showOK(Math.floor(1000+Math.random()*9000),selectedMeja);}
+  finally{btn.disabled=false;btn.textContent='🌮 Pesan!';}
+}
+
+function showOK(id,meja){
+  closeCheckout();
+  document.getElementById('orderNumber').textContent='#'+String(id).padStart(4,'0');
+  document.getElementById('successMeja').textContent='🪑 Meja '+meja;
+  ['✓','👨‍🍳','🛵','✅'].forEach((ic,i)=>{const d=document.getElementById('dot'+i);if(d){d.className='tdot';d.textContent=ic;}});
+  document.getElementById('dot0').classList.add('done');document.getElementById('dot0').textContent='✓';
+  showOverlay('successOverlay');
+  cart={};updateCart();
+  if(pollInterval)clearInterval(pollInterval);
+  pollInterval=setInterval(()=>pollStatus(id),10000);
+  // Refresh daftar pesanan
+  if(role==='pembeli')setTimeout(loadMyOrders,1500);
+  else setTimeout(loadGuestOrders,1500);
+}
+
+async function pollStatus(id){
+  try{
+    const r=await fetch(API+'/pesanan/'+id),j=await r.json();
+    if(!j.success)return;
+    const map={pending:0,dikonfirmasi:1,dikirim:2,selesai:3};
+    const idx=map[j.data.status]??0;
+    const icons=['✓','👨‍🍳','🛵','✅'];
+    for(let i=0;i<=3;i++){const d=document.getElementById('dot'+i);if(!d)continue;d.className='tdot';d.textContent=icons[i];if(i<idx){d.classList.add('done');d.textContent='✓';}else if(i===idx)d.classList.add('active');}
+    if(j.data.status==='selesai')clearInterval(pollInterval);
+  }catch{}
+}
+function closeSuccess(){closeOverlay('successOverlay');if(pollInterval)clearInterval(pollInterval);}
+
+// ══ PESANAN SAYA ══════════════════════════════════
+async function loadMyOrders(){
+  if(role!=='pembeli'||!currentUser)return;
+  try{
+    const r=await fetch(API+'/pesanan/user/'+currentUser.id),j=await r.json();
+    if(j.success)renderMyOrders(j.data);
+    else document.getElementById('myOrdersList').innerHTML='<div class="empty-state">Belum ada pesanan.</div>';
+  }catch{document.getElementById('myOrdersList').innerHTML='<div class="empty-state">⚠️ Gagal memuat (VM belum konek)</div>';}
+}
+
+async function loadGuestOrders(){
+  if(role!=='guest'||!guestNama)return;
+  document.getElementById('myOrdersSub').textContent='Pesanan atas nama: '+guestNama;
+  try{
+    const r=await fetch(API+'/pesanan/nama/'+encodeURIComponent(guestNama)),j=await r.json();
+    if(j.success)renderMyOrders(j.data);
+    else document.getElementById('myOrdersList').innerHTML='<div class="empty-state">Belum ada pesanan.</div>';
+  }catch{document.getElementById('myOrdersList').innerHTML='<div class="empty-state">⚠️ Gagal memuat (VM belum konek)</div>';}
+}
+
+function renderMyOrders(list){
+  const el=document.getElementById('myOrdersList');
+  if(!list.length){el.innerHTML='<div class="empty-state">🌮 Belum ada pesanan.</div>';return;}
+  el.innerHTML=list.map((p,i)=>`
+    <div class="my-order-card ${p.status}">
+      <div class="my-order-header" onclick="toggleMyOrder(${i})">
+        <div class="my-order-id">#${String(p.id).padStart(4,'0')}</div>
+        <div class="my-order-meta">
+          <div class="my-order-meja">🪑 Meja ${getMeja(p)}</div>
+          <div class="my-order-time">🕐 ${fmtT(p.created_at)}</div>
+        </div>
+        <div class="my-order-right">
+          <div class="my-order-total">${fmt(p.total_harga)}</div>
+          <div class="status-badge ${p.status}">${slabel(p.status)}</div>
+        </div>
+      </div>
+      <div class="my-order-detail" id="mod-${i}">
+        ${(p.items||[]).map(it=>`<div class="detail-item"><span class="detail-item-name">${it.nama} × ${it.jumlah}</span><span class="detail-item-price">${fmt(it.harga*it.jumlah)}</span></div>`).join('')}
+        <div class="detail-total"><span>Total</span><span>${fmt(p.total_harga)}</span></div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleMyOrder(i){document.getElementById('mod-'+i).classList.toggle('open');}
+
+// ══ ADMIN ════════════════════════════════════════
+async function loadAdmin(){
+  try{
+    const r=await fetch(API+'/pesanan'),j=await r.json();
+    if(j.success){
+      const prev=new Set(allPesanan.map(p=>p.id));
+      const was=allPesanan.length===0;
+      allPesanan=j.data;
+      const newOnes=allPesanan.filter(p=>!prev.has(p.id));
+      if(!was&&newOnes.length)toast('🔔 '+newOnes.length+' pesanan baru!','ok');
+      renderAdmin();renderMeja();
+    }else fallbackAdmin();
+  }catch{fallbackAdmin();}
+}
+function fallbackAdmin(){
+  allPesanan=[
+    {id:1,nama_pembeli:'Budi',alamat:'Meja 3',total_harga:80000,status:'pending',created_at:'2026-06-06 10:00:00',items:[{nama:'Tortila Taco El Maknyuso',jumlah:2,harga:35000},{nama:'Wrap Meksiko Segar',jumlah:1,harga:10000}]},
+    {id:2,nama_pembeli:'Siti',alamat:'Meja 7',total_harga:45000,status:'dikonfirmasi',created_at:'2026-06-06 10:15:00',items:[{nama:'Burrito Grande',jumlah:1,harga:45000}]}
+  ];
+  renderAdmin();renderMeja();toast('Data demo','err');
+}
+function renderMeja(){
+  const aktif=allPesanan.filter(p=>p.status!=='selesai');
+  const mm={};aktif.forEach(p=>{const m=getMeja(p);if(!mm[m])mm[m]=[];mm[m].push(p);});
+  let h='';
+  for(let i=1;i<=20;i++){const ps=mm[i]||[];const ada=ps.length>0;const pend=ps.some(p=>p.status==='pending');
+    h+=`<div class="meja-card ${ada?'ada':''} ${pend?'baru':''}" onclick="filterByMeja(${i})"><div class="meja-num">${i}</div><div class="meja-ic">${ada?'🍽️':'🪑'}</div><div class="meja-st ${ada?'aktif':''}">${ada?'Ada Pesanan':'Kosong'}</div>${ada?`<div class="meja-ct">${ps.length} pesanan</div>`:''}</div>`;
+  }
+  document.getElementById('mejaOverview').innerHTML=h;
+  document.getElementById('adminSub').textContent=`Total ${allPesanan.length} pesanan | Meja aktif: ${Object.keys(mm).length}`;
+}
+function filterByMeja(n){
+  setView('list',document.querySelector('.view-btn'));
+  activeFilter='semua';document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));document.querySelector('.filter-btn').classList.add('active');
+  renderList(allPesanan.filter(p=>getMeja(p)==n&&p.status!=='selesai'));toast('Meja '+n,'ok');
+}
+function renderAdmin(){const list=activeFilter==='semua'?allPesanan:allPesanan.filter(p=>p.status===activeFilter);renderList(list);}
+function renderList(list){
+  if(!list.length){document.getElementById('adminList').innerHTML='<div class="empty-state">🌮 Tidak ada pesanan.</div>';return;}
+  document.getElementById('adminList').innerHTML=list.map(p=>`
+    <div class="pcard ${p.status}" id="pc-${p.id}">
+      <div class="pcard-header" onclick="toggleCard(${p.id})">
+        <div class="pcard-left"><div class="pcard-id">#${String(p.id).padStart(4,'0')}</div><div class="meja-badge">🪑 ${getMeja(p)}</div><div class="pcard-meta"><div class="pcard-nama">👤 ${p.nama_pembeli}</div><div class="pcard-time">🕐 ${fmtT(p.created_at)}</div></div></div>
+        <div class="pcard-right"><div class="pcard-total">${fmt(p.total_harga)}</div><div class="sbadge ${p.status}">${slabel(p.status)}</div><span class="chv" id="chv-${p.id}">▼</span></div>
+      </div>
+      <div class="pcard-detail" id="pd-${p.id}">
+        <div class="pdl">🌮 Menu</div>
+        ${(p.items||[]).map(i=>`<div class="pitem"><span class="pitem-nm">${i.nama} × ${i.jumlah}</span><span class="pitem-pr">${fmt(i.harga*i.jumlah)}</span></div>`).join('')}
+        <div class="ptotal"><span>Total</span><span>${fmt(p.total_harga)}</span></div>
+        <div class="upd"><span class="upd-lbl">Update:</span>
+          ${['pending','dikonfirmasi','dikirim','selesai'].map(s=>`<button class="sbtn s-${s}" onclick="updateStatus(${p.id},'${s}')" ${p.status===s?'disabled':''}>${slabel(s)}</button>`).join('')}
+        </div>
+      </div>
+    </div>`).join('');
+}
+function toggleCard(id){document.getElementById('pd-'+id).classList.toggle('open');document.getElementById('chv-'+id).classList.toggle('open');}
+function doFilter(f,btn){document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');activeFilter=f;renderAdmin();}
+function setView(v,btn){document.querySelectorAll('.view-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.getElementById('listView').style.display=v==='list'?'block':'none';document.getElementById('mejaView').style.display=v==='meja'?'block':'none';}
+async function updateStatus(id,status){
+  try{
+    const r=await fetch(`${API}/pesanan/${id}/status`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});
+    const j=await r.json();
+    if(j.success){const p=allPesanan.find(p=>p.id===id);if(p)p.status=status;renderAdmin();renderMeja();setTimeout(()=>toggleCard(id),50);toast('Meja '+getMeja(p||{})+' → '+status,'ok');}
+    else toast('Gagal: '+j.message,'err');
+  }catch{const p=allPesanan.find(p=>p.id===id);if(p)p.status=status;renderAdmin();renderMeja();setTimeout(()=>toggleCard(id),50);toast('Status diubah (demo)','ok');}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin El Maknyuso</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--red:#C0392B;--orange:#E67E22;--yellow:#F1C40F;--dark:#1A0A00;--brown:#3D1C02;--gray:#6C6C6C;--green:#27AE60}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:#F5F5F5;color:var(--dark)}
+nav{height:64px;background:var(--brown);display:flex;align-items:center;justify-content:space-between;padding:0 32px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--yellow);letter-spacing:2px}
+.logo span{color:#fff}
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-link{color:#F5DEB3;text-decoration:none;font-weight:700;font-size:13px;padding:6px 16px;border-radius:20px;transition:all .2s}
+.nav-link:hover{background:var(--yellow);color:var(--dark)}
+.refresh-btn{background:var(--yellow);color:var(--dark);border:none;padding:8px 18px;border-radius:20px;font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;cursor:pointer}
+.container{max-width:1100px;margin:32px auto;padding:0 24px}
+.page-title{font-family:'Bebas Neue',sans-serif;font-size:42px;color:var(--brown);letter-spacing:2px}
+.page-sub{color:var(--gray);font-size:14px;margin-top:4px;margin-bottom:24px}
+.filter-tabs{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap}
+.filter-btn{padding:8px 20px;border-radius:20px;border:2px solid #DDD;background:#fff;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:all .2s;color:var(--gray)}
+.filter-btn.active{background:var(--brown);border-color:var(--brown);color:#fff}
+.pesanan-list{display:flex;flex-direction:column;gap:16px}
+.card{background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,.07);overflow:hidden;border-left:5px solid #DDD}
+.card.pending{border-left-color:#E67E22}
+.card.dikonfirmasi{border-left-color:#2980B9}
+.card.dikirim{border-left-color:#8E44AD}
+.card.selesai{border-left-color:var(--green)}
+.card-header{padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;cursor:pointer}
+.card-header:hover{background:#FAFAFA}
+.card-id{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--brown);letter-spacing:1px;min-width:70px}
+.card-meta{flex:1}
+.card-nama{font-weight:900;font-size:15px}
+.card-waktu{font-size:12px;color:var(--gray)}
+.card-right{display:flex;align-items:center;gap:12px}
+.card-total{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--red)}
+.badge{padding:5px 14px;border-radius:20px;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:1px}
+.badge.pending{background:#FEF3E2;color:#E67E22}
+.badge.dikonfirmasi{background:#EBF5FB;color:#2980B9}
+.badge.dikirim{background:#F5EEF8;color:#8E44AD}
+.badge.selesai{background:#EAFAF1;color:var(--green)}
+.chevron{font-size:12px;color:var(--gray);transition:transform .2s;display:inline-block}
+.chevron.open{transform:rotate(180deg)}
+.card-detail{display:none;padding:0 24px 20px;border-top:1px solid #F0F0F0}
+.card-detail.open{display:block}
+.dl{font-size:12px;font-weight:900;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;margin:14px 0 8px}
+.alamat{font-size:14px;background:#F9F9F9;padding:10px 14px;border-radius:10px;line-height:1.5}
+.item-row{display:flex;justify-content:space-between;padding:8px 12px;background:#FFF8F0;border-radius:8px;margin-bottom:6px;font-size:14px}
+.item-name{font-weight:700;color:var(--brown)}
+.item-price{color:var(--red);font-weight:800}
+.total-row{display:flex;justify-content:space-between;padding:10px 12px;background:var(--brown);border-radius:8px;color:#fff;margin-top:4px}
+.total-row span:last-child{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--yellow)}
+.update-section{margin-top:14px;padding-top:14px;border-top:1px dashed #E0E0E0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.update-label{font-size:13px;font-weight:800;color:var(--gray)}
+.sbtn{padding:7px 14px;border-radius:20px;border:2px solid transparent;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;cursor:pointer;transition:all .2s}
+.sbtn:hover{transform:scale(1.05)}
+.sbtn:disabled{cursor:default;transform:none;font-size:13px}
+.sbtn.s-pending{background:#FEF3E2;color:#E67E22;border-color:#E67E22}
+.sbtn.s-dikonfirmasi{background:#EBF5FB;color:#2980B9;border-color:#2980B9}
+.sbtn.s-dikirim{background:#F5EEF8;color:#8E44AD;border-color:#8E44AD}
+.sbtn.s-selesai{background:#EAFAF1;color:var(--green);border-color:var(--green)}
+.empty{text-align:center;padding:80px;color:var(--gray)}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--brown);color:#fff;padding:14px 22px;border-radius:12px;font-weight:700;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.2);transform:translateY(80px);opacity:0;transition:all .3s;z-index:9999}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ok{background:var(--green)}
+.toast.err{background:var(--red)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">?? EL <span>MAKNYUSO</span> � <span style="color:#F5DEB3;font-size:16px">ADMIN</span></div>
+  <div class="nav-right">
+    <a href="index.html" class="nav-link">? Ke Website</a>
+    <button class="refresh-btn" onclick="load()">?? Refresh</button>
+  </div>
+</nav>
+<div class="container">
+  <div class="page-title">?? DAFTAR PESANAN</div>
+  <div class="page-sub" id="sub">Memuat...</div>
+  <div class="filter-tabs">
+    <button class="filter-btn active" onclick="doFilter('semua',this)">??? Semua</button>
+    <button class="filter-btn" onclick="doFilter('pending',this)">?? Pending</button>
+    <button class="filter-btn" onclick="doFilter('dikonfirmasi',this)">?? Dikonfirmasi</button>
+    <button class="filter-btn" onclick="doFilter('dikirim',this)">?? Dikirim</button>
+    <button class="filter-btn" onclick="doFilter('selesai',this)">?? Selesai</button>
+  </div>
+  <div class="pesanan-list" id="list"><div class="empty">? Memuat pesanan...</div></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+let all=[],activeF='semua';
+const API='/api';
+function fmt(n){return'Rp '+Number(n).toLocaleString('id-ID')}
+function fmtT(s){const d=new Date(s);return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}
+function slabel(s){return{pending:'?? Pending',dikonfirmasi:'?? Dikonfirmasi',dikirim:'?? Dikirim',selesai:'?? Selesai'}[s]||s}
+async function load(){
+  try{
+    const r=await fetch(API+'/pesanan'),j=await r.json();
+    if(j.success){all=j.data;render();}else fallback();
+  }catch{fallback();}
+}
+function fallback(){
+  all=[
+    {id:1,nama_pembeli:'Budi Santoso',alamat:'Jl. Meksiko No. 1, Bandung',total_harga:80000,status:'pending',created_at:'2026-06-06 10:00:00',items:[{nama:'Tortila Taco El Maknyuso',jumlah:2,harga:35000},{nama:'Wrap Meksiko Segar',jumlah:1,harga:33000}]},
+    {id:2,nama_pembeli:'Siti Rahayu',alamat:'Jl. Tortila No. 5, Bandung',total_harga:45000,status:'dikonfirmasi',created_at:'2026-06-06 10:15:00',items:[{nama:'Burrito Grande',jumlah:1,harga:45000}]},
+    {id:3,nama_pembeli:'Agus Wijaya',alamat:'Jl. Jalapeno No. 3, Bandung',total_harga:55000,status:'dikirim',created_at:'2026-06-06 10:30:00',items:[{nama:'PROMO: Paket Duo Taco',jumlah:1,harga:55000}]},
+    {id:4,nama_pembeli:'Dewi Lestari',alamat:'Jl. Salsa No. 9, Bandung',total_harga:38000,status:'selesai',created_at:'2026-06-06 09:00:00',items:[{nama:'Quesadilla Keju Spesial',jumlah:1,harga:38000}]}
+  ];
+  render();
+  toast('Data demo - VM belum konek','err');
+}
+function render(){
+  const list=activeF==='semua'?all:all.filter(p=>p.status===activeF);
+  document.getElementById('sub').textContent=`Total ${all.length} pesanan � tampil ${list.length}`;
+  if(!list.length){document.getElementById('list').innerHTML='<div class="empty">?? Tidak ada pesanan.</div>';return;}
+  document.getElementById('list').innerHTML=list.map(p=>`
+    <div class="card ${p.status}" id="card-${p.id}">
+      <div class="card-header" onclick="toggle(${p.id})">
+        <div class="card-id">#${String(p.id).padStart(4,'0')}</div>
+        <div class="card-meta">
+          <div class="card-nama">?? ${p.nama_pembeli}</div>
+          <div class="card-waktu">?? ${fmtT(p.created_at)}</div>
+        </div>
+        <div class="card-right">
+          <div class="card-total">${fmt(p.total_harga)}</div>
+          <div class="badge ${p.status}">${slabel(p.status)}</div>
+          <span class="chevron" id="chv-${p.id}">?</span>
+        </div>
+      </div>
+      <div class="card-detail" id="det-${p.id}">
+        <div class="dl">?? Alamat</div>
+        <div class="alamat">${p.alamat}</div>
+        <div class="dl">?? Menu Dipesan</div>
+        ${(p.items||[]).map(i=>`<div class="item-row"><span class="item-name">${i.nama} � ${i.jumlah}</span><span class="item-price">${fmt(i.harga*i.jumlah)}</span></div>`).join('')}
+        <div class="total-row"><span>Total</span><span>${fmt(p.total_harga)}</span></div>
+        <div class="update-section">
+          <span class="update-label">Ubah Status:</span>
+          ${['pending','dikonfirmasi','dikirim','selesai'].map(s=>`<button class="sbtn s-${s}" onclick="updateStatus(${p.id},'${s}')" ${p.status===s?'disabled':''} style="${p.status===s?'opacity:1;font-size:13px':'opacity:.6'}">${slabel(s)}</button>`).join('')}
+        </div>
+      </div>
+    </div>`).join('');
+}
+function toggle(id){
+  document.getElementById('det-'+id).classList.toggle('open');
+  document.getElementById('chv-'+id).classList.toggle('open');
+}
+function doFilter(f,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');activeF=f;render();
+}
+async function updateStatus(id,status){
+  try{
+    const r=await fetch(`${API}/pesanan/${id}/status`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});
+    const j=await r.json();
+    if(j.success){const p=all.find(p=>p.id===id);if(p)p.status=status;render();setTimeout(()=>toggle(id),50);toast('Status diubah ke '+status,'ok');}
+    else toast('Gagal: '+j.message,'err');
+  }catch{
+    const p=all.find(p=>p.id===id);if(p)p.status=status;render();setTimeout(()=>toggle(id),50);toast('Status diubah (demo mode)','ok');
+  }
+}
+function toast(msg,type){
+  const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+setInterval(load,30000);
+load();
+</script>
+</body>
+</html>
